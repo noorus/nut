@@ -2,7 +2,6 @@
 
 #include "nut_types.hpp"
 #include "nut_platform_strings.hpp"
-#include "nut_platform_files.hpp"
 
 namespace nut {
 
@@ -123,7 +122,7 @@ namespace nut {
       internal_ = std::filesystem::weakly_canonical( internal_ );
     }
 
-    inline Filepath canonicalized() const
+    inline Filepath canonical() const
     {
       return std::filesystem::weakly_canonical( internal_ );
     }
