@@ -14,6 +14,7 @@
 #include <span>
 #include <vector>
 #include <string>
+#include <array>
 
 #ifdef NUT_PLATFORM_WINDOWS
 # include <windows.h>
@@ -45,6 +46,7 @@ namespace nut {
 
   using std::size_t;
 
+  using std::array;
   using std::optional;
   using std::span;
   using std::string_view;

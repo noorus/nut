@@ -2,10 +2,24 @@
 
 #include "nut_types.hpp"
 #include "nut_platform_strings.hpp"
+#include "nut_filepath.hpp"
 
 namespace nut {
 
   namespace platform {
+
+    inline Filepath getCurrentDirectory()
+    {
+      array<wchar_t, MAX_PATH> currentDirectory { 0 };
+      if ( !GetCurrentDirectoryW( MAX_PATH, currentDirectory.data() ) )
+        NUT_RUNTIME_EXCEPT( "GetCurrentDirectoryW failed" );
+      return { currentDirectory.data() };
+    }
+
+    inline void setCurrentDirectory( const Filepath& dir )
+    {
+      SetCurrentDirectoryW( dir.canonical().wide().c_str() );
+    }
 
     //! \class FileWriter
     //! Simple native file writer.
@@ -22,8 +36,8 @@ namespace nut {
 #ifdef NUT_PLATFORM_WINDOWS
         auto widefilename = utf8ToWide( filename );
 
-        file_ = CreateFileW( widefilename.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, append ? OPEN_ALWAYS : CREATE_ALWAYS,
-          FILE_ATTRIBUTE_NORMAL, nullptr );
+        file_ = CreateFileW( widefilename.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+          append ? OPEN_ALWAYS : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
 
         if ( file_ == INVALID_HANDLE_VALUE )
           NUT_RUNTIME_EXCEPT( "Failed to open file for writing" );
