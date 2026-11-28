@@ -21,7 +21,7 @@ namespace nut {
       {
 #ifdef NUT_PLATFORM_WINDOWS
         auto widefilename = utf8ToWide( filename );
-  
+
         file_ = CreateFileW( widefilename.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, append ? OPEN_ALWAYS : CREATE_ALWAYS,
           FILE_ATTRIBUTE_NORMAL, nullptr );
 
