@@ -16,9 +16,25 @@ namespace nut {
       return { currentDirectory.data() };
     }
 
-    inline void setCurrentDirectory( const Filepath& dir )
+    inline void setCurrentDirectory( const Filepath& path )
     {
-      SetCurrentDirectoryW( dir.canonical().wide().c_str() );
+      SetCurrentDirectoryW( path.canonical().wide().c_str() );
+    }
+
+    inline bool fileExists( const Filepath& path )
+    {
+      DWORD attributes = GetFileAttributesW( path.canonical().wide().c_str() );
+      return ( attributes != INVALID_FILE_ATTRIBUTES && !( attributes & FILE_ATTRIBUTE_DIRECTORY ) );
+    }
+
+    inline bool moveFile( const Filepath& from, const Filepath& to )
+    {
+      return ( MoveFileW( from.canonical().wide().c_str(), to.canonical().wide().c_str() ) ? true : false );
+    }
+
+    inline bool deleteFile( const Filepath& path )
+    {
+      return ( DeleteFileW( path.canonical().wide().c_str() ) ? true : false );
     }
 
     //! \class FileWriter
