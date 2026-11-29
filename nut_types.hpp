@@ -52,6 +52,26 @@ namespace nut {
   using std::string_view;
   using std::wstring_view;
 
+  // intrinsic byte order swap for uint32
+  inline uint32_t boswap32( uint32_t x )
+  {
+#if defined( __clang__ ) || defined( __GNUC__ )
+    return __builtin_bswap32( x );
+#else
+    return _byteswap_ulong( x );
+#endif
+  }
+
+  // intrinsic byte order swap for uint64
+  inline uint64_t boswap64( uint64_t x )
+  {
+#if defined( __clang__ ) || defined( __GNUC__ )
+    return __builtin_bswap64( x );
+#else
+    return _byteswap_uint64( x );
+#endif
+  }
+
 #ifdef NUT_STRING_TYPE
   using string = NUT_STRING_TYPE;
 #else
