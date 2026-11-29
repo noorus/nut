@@ -16,3 +16,4 @@ for windows & linux
 - **nut :: platform :: Thread** - thread with run & stop signals
 - **nut :: platform :: RWLock** - reader-writer lock
 - **nut :: ScopedRWLock** - scoped helper for RWLock
+- **nut :: boswap32 & boswap64** - intrinsic byte order swaps (msvc, clang, gcc)
