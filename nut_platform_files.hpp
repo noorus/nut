@@ -44,6 +44,72 @@ namespace nut {
       FileSeek_End
     };
 
+    //! \class FileReader
+    //! Simple native file reader.
+    class FileReader {
+    protected:
+      HANDLE file_ = INVALID_HANDLE_VALUE;
+      uint64_t size_ = 0;
+    public:
+      FileReader( const char* filename )
+      {
+        auto widefilename = utf8ToWide( filename );
+
+        file_ = CreateFileW( widefilename.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+          FILE_ATTRIBUTE_NORMAL, nullptr );
+
+        if ( file_ == INVALID_HANDLE_VALUE )
+        {
+          auto msg = string( "Failed to open file for reading: " ) + filename;
+          NUT_RUNTIME_EXCEPT( msg.c_str() );
+        }
+
+        DWORD sizeHigh = 0;
+        DWORD sizeLow = GetFileSize( file_, &sizeHigh );
+
+        size_ = ( (uint64_t)sizeHigh << 32 | sizeLow );
+
+        SetFilePointer( file_, 0, nullptr, FILE_BEGIN );
+      }
+
+      void read( void* out, uint32_t length )
+      {
+        DWORD read = 0;
+        if ( ReadFile( file_, out, length, &read, nullptr ) != TRUE || read < length )
+          NUT_RUNTIME_EXCEPT( "File read failed or length mismatch" );
+      }
+
+      inline uint64_t size() const
+      {
+        return size_;
+      }
+
+      uint32_t seek( FileSeek direction, int32_t distance )
+      {
+        auto dir = ( direction == FileSeek_Beginning ? FILE_BEGIN
+                     : direction == FileSeek_Current ? FILE_CURRENT
+                                                     : FILE_END );
+        auto ret = SetFilePointer( file_, distance, nullptr, dir );
+        if ( ret == INVALID_SET_FILE_POINTER )
+          NUT_RUNTIME_EXCEPT( "SetFilePointer failed" );
+        return ret;
+      }
+
+      uint32_t tell() const
+      {
+        auto ptr = static_cast<uint32_t>( SetFilePointer( file_, 0, nullptr, FILE_CURRENT ) );
+        if ( ptr == INVALID_SET_FILE_POINTER )
+          NUT_RUNTIME_EXCEPT( "SetFilePointer failed" );
+        return ptr;
+      }
+
+      ~FileReader()
+      {
+        if ( file_ != INVALID_HANDLE_VALUE )
+          CloseHandle( file_ );
+      }
+    };
+
     //! \class FileWriter
     //! Simple native file writer.
     class FileWriter {
@@ -63,7 +129,10 @@ namespace nut {
           append ? OPEN_ALWAYS : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr );
 
         if ( file_ == INVALID_HANDLE_VALUE )
-          NUT_RUNTIME_EXCEPT( "Failed to open file for writing" );
+        {
+          auto msg = string( "Failed to open file for writing: " ) + filename;
+          NUT_RUNTIME_EXCEPT( msg.c_str() );
+        }
 
         if ( append )
           SetFilePointer( file_, 0, nullptr, FILE_END );
@@ -74,6 +143,7 @@ namespace nut {
           NUT_RUNTIME_EXCEPT( "Failed to open file for writing" );
 #endif
       }
+
       bool write( const void* buffer, uint32_t length, bool throwIfFailure = true )
       {
 #ifdef NUT_PLATFORM_WINDOWS
@@ -90,6 +160,7 @@ namespace nut {
         }
         return true;
       }
+
       ~FileWriter()
       {
 #ifdef NUT_PLATFORM_WINDOWS
