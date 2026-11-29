@@ -10,10 +10,10 @@ namespace nut {
 
     inline Filepath getCurrentDirectory()
     {
-      array<wchar_t, MAX_PATH> currentDirectory { 0 };
-      if ( !GetCurrentDirectoryW( MAX_PATH, currentDirectory.data() ) )
+      array<wchar_t, MAX_PATH> curdir { 0 };
+      if ( !GetCurrentDirectoryW( MAX_PATH, curdir.data() ) )
         NUT_RUNTIME_EXCEPT( "GetCurrentDirectoryW failed" );
-      return { currentDirectory.data() };
+      return { curdir.data() };
     }
 
     inline void setCurrentDirectory( const Filepath& path )
@@ -36,6 +36,13 @@ namespace nut {
     {
       return ( DeleteFileW( path.canonical().wide().c_str() ) ? true : false );
     }
+
+    enum FileSeek
+    {
+      FileSeek_Beginning,
+      FileSeek_Current,
+      FileSeek_End
+    };
 
     //! \class FileWriter
     //! Simple native file writer.
@@ -67,17 +74,21 @@ namespace nut {
           NUT_RUNTIME_EXCEPT( "Failed to open file for writing" );
 #endif
       }
-      void write( const void* buffer, uint32_t length )
+      bool write( const void* buffer, uint32_t length, bool throwIfFailure = true )
       {
 #ifdef NUT_PLATFORM_WINDOWS
         DWORD written = 0;
         auto ret = WriteFile( file_, buffer, length, &written, nullptr );
         if ( !ret || written != length )
-          NUT_RUNTIME_EXCEPT( "Failed to write file" );
 #elif NUT_PLATFORM_LINUX
         if ( fwrite( buffer, 1, length, file_ ) < static_cast<size_t>( length ) )
-          NUT_RUNTIME_EXCEPT( "Failed to write file" );
 #endif
+        {
+          if ( throwIfFailure )
+            NUT_RUNTIME_EXCEPT( "Failed to write file" );
+          return false;
+        }
+        return true;
       }
       ~FileWriter()
       {
