@@ -113,6 +113,9 @@ namespace nut {
     //! \class FileWriter
     //! Simple native file writer.
     class FileWriter {
+    private:
+      FileWriter( const FileWriter& ) = delete;
+      FileWriter& operator=( const FileWriter& ) = delete;
     protected:
 #ifdef NUT_PLATFORM_WINDOWS
       HANDLE file_ = INVALID_HANDLE_VALUE;
@@ -144,6 +147,45 @@ namespace nut {
 #endif
       }
 
+      FileWriter( FileWriter&& other ) noexcept : file_( other.file_ )
+      {
+#ifdef NUT_PLATFORM_WINDOWS
+        other.file_ = INVALID_HANDLE_VALUE;
+#elif NUT_PLATFORM_LINUX
+        other.file_ = nullptr;
+#endif
+      }
+
+      FileWriter& operator=( FileWriter&& other ) noexcept
+      {
+        if ( this != &other )
+        {
+#ifdef NUT_PLATFORM_WINDOWS
+          if ( file_ != INVALID_HANDLE_VALUE )
+            CloseHandle( file_ );
+          file_ = other.file_;
+          other.file_ = INVALID_HANDLE_VALUE;
+#elif NUT_PLATFORM_LINUX
+          if ( file_ )
+            fclose( file_ );
+          file_ = other.file_;
+          other.file_ = nullptr;
+#endif
+        }
+        return *this;
+      }
+
+      ~FileWriter() noexcept
+      {
+#ifdef NUT_PLATFORM_WINDOWS
+        if ( file_ != INVALID_HANDLE_VALUE )
+          CloseHandle( file_ );
+#elif NUT_PLATFORM_LINUX
+        if ( file_ )
+          fclose( file_ );
+#endif
+      }
+
       bool write( const void* buffer, uint32_t length, bool throwIfFailure = true )
       {
 #ifdef NUT_PLATFORM_WINDOWS
@@ -159,17 +201,6 @@ namespace nut {
           return false;
         }
         return true;
-      }
-
-      ~FileWriter()
-      {
-#ifdef NUT_PLATFORM_WINDOWS
-        if ( file_ != INVALID_HANDLE_VALUE )
-          CloseHandle( file_ );
-#elif NUT_PLATFORM_LINUX
-        if ( file_ )
-          fclose( file_ );
-#endif
       }
     };
 
