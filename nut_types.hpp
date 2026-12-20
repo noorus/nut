@@ -52,6 +52,8 @@ namespace nut {
   using std::string_view;
   using std::wstring_view;
 
+  using NativeThreadHandle = HANDLE;
+
   // intrinsic byte order swap for uint32
   inline uint32_t boswap32( uint32_t x )
   {

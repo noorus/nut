@@ -54,7 +54,7 @@ namespace nut {
     #endif
 
     //! Assign a thread name that will be visible in debuggers.
-    inline void setDebuggerThreadName( HANDLE thread, const string& threadName )
+    inline void setDebuggerThreadName( NativeThreadHandle thread, const string& threadName )
     {
       #ifdef NUT_CONFIG_WANT_THREAD_NAMING
       // Prefer SetThreadDescription, but it is only available from Windows 10 version 1607 onwards.
@@ -65,7 +65,7 @@ namespace nut {
       #endif
     }
 
-    inline string getThreadDescriptor( HANDLE thread )
+    inline string getThreadDescriptor( NativeThreadHandle thread )
     {
       auto id = GetThreadId( thread );
       wchar_t* name = nullptr;

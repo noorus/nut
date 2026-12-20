@@ -7,6 +7,11 @@ namespace nut {
 
   namespace platform {
 
+    inline NativeThreadHandle currentThreadHandle()
+    {
+      return ::GetCurrentThread();
+    }
+
     //! \class Thread
     //! Native platform-dependent threading implementation for dedicated worker usage.
     class Thread {
@@ -26,6 +31,7 @@ namespace nut {
       virtual bool start();
       virtual void stop();
       inline uint32_t id() const { return id_; }
+      inline NativeThreadHandle handle() const { return thread_; }
       //! Returns true if thread is alive within given time
       virtual bool waitFor( uint32_t milliseconds = INFINITE ) const;
       //! Returns true if thread is alive
