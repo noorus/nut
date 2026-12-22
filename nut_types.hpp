@@ -42,6 +42,16 @@ namespace nut {
   template <typename Range, typename T>
   concept ContiguousRangeOf = ( std::ranges::contiguous_range<Range> && std::same_as<std::ranges::range_value_t<Range>, T> );
 
+  template <typename T>
+  concept Utf8StringLike = requires( T t ) {
+    { t.c_str() } -> std::same_as<const char*>;
+  };
+
+  template <typename T>
+  concept WideStringLike = requires( T t ) {
+    { t.c_str() } -> std::same_as<const wchar_t*>;
+  };
+
   using RuntimeError = std::runtime_error;
 
   using std::size_t;

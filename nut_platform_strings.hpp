@@ -9,23 +9,25 @@ namespace nut {
     //! UTF-8 to wide string conversion.
     inline wstring utf8ToWide( string_view in ) noexcept
     {
-      int length = MultiByteToWideChar( CP_UTF8, 0, in.data(), -1, nullptr, 0 );
-      if ( length == 0 )
+      int length = MultiByteToWideChar( CP_UTF8, 0, in.data(), static_cast<int>( in.length() ), nullptr, 0 );
+      if ( length < 1 )
         return {};
-      vector<wchar_t> conversion( length );
-      MultiByteToWideChar( CP_UTF8, 0, in.data(), -1, &conversion[0], length );
-      return &conversion[0];
+
+      wstring out( 0, static_cast<size_t>( length ) );
+      MultiByteToWideChar( CP_UTF8, 0, in.data(), static_cast<int>( in.length() ), out.data(), length );
+      return out;
     }
 
     //! Wide string to UTF-8 conversion.
     inline string wideToUtf8( wstring_view in ) noexcept
     {
-      int length = WideCharToMultiByte( CP_UTF8, 0, in.data(), -1, nullptr, 0, nullptr, FALSE );
-      if ( length == 0 )
+      int length = WideCharToMultiByte( CP_UTF8, 0, in.data(), static_cast<int>( in.length() ), nullptr, 0, nullptr, FALSE );
+      if ( length < 1 )
         return {};
-      vector<char> conversion( length );
-      WideCharToMultiByte( CP_UTF8, 0, in.data(), -1, &conversion[0], length, nullptr, FALSE );
-      return &conversion[0];
+
+      string out( 0, static_cast<size_t>( length ) );
+      WideCharToMultiByte( CP_UTF8, 0, in.data(), static_cast<int>( in.length() ), out.data(), length, nullptr, FALSE );
+      return out;
     }
 
   }

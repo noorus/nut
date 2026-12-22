@@ -17,7 +17,9 @@ namespace nut {
       internal_ = other;
     }
 
-    Filepath( wstring source )
+    template <typename T>
+      requires WideStringLike<T>
+    Filepath( T source )
     {
       static_assert( std::is_same_v<std::filesystem::path::string_type, std::wstring> );
       std::replace( source.begin(), source.end(), L'/', L'\\' );
@@ -28,7 +30,9 @@ namespace nut {
     {
     }
 
-    Filepath( const string& source ): Filepath( platform::utf8ToWide( source ) )
+    template <typename T>
+      requires Utf8StringLike<T>
+    Filepath( const T& source ): Filepath( platform::utf8ToWide( source ) )
     {
     }
 
